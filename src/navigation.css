@@ -113,6 +113,12 @@
   color: var(--ink);
   font-size: 27px;
   font-weight: 400;
+  transition: transform .25s ease;
+}
+
+.nav .nav-cta:hover span,
+.nav .nav-cta:focus-visible span {
+  transform: rotate(45deg);
 }
 
 .nav .navlinks .mobile-nav-cta {
@@ -223,6 +229,12 @@
   .nav .mobile-nav-cta span {
     font-size: 24px;
     line-height: 1;
+    transition: transform .25s ease;
+  }
+
+  .nav .mobile-nav-cta:hover span,
+  .nav .mobile-nav-cta:focus-visible span {
+    transform: rotate(45deg);
   }
 }
 
