@@ -1,0 +1,160 @@
+:root {
+  --motion-ease: cubic-bezier(.22, 1, .36, 1);
+}
+
+#main {
+  animation: page-appear .45s ease both;
+}
+
+.nav-shell {
+  animation: nav-appear .65s var(--motion-ease) both;
+}
+
+[data-motion="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+}
+
+[data-motion="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  animation: reveal-appear .8s var(--motion-ease) var(--motion-delay, 0ms) backwards;
+  transition: transform .35s var(--motion-ease), box-shadow .35s ease;
+}
+
+.btn {
+  transition:
+    background .3s ease,
+    box-shadow .35s ease,
+    transform .35s var(--motion-ease);
+}
+
+.btn i {
+  transition: transform .45s var(--motion-ease);
+}
+
+.btn:focus-visible,
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+
+.btn:focus-visible i,
+.btn:hover i {
+  transform: rotate(45deg);
+}
+
+.nav .nav-cta span,
+.nav .mobile-nav-cta span {
+  transition: transform .45s var(--motion-ease);
+}
+
+.service img {
+  transition: transform .55s var(--motion-ease);
+}
+
+.project img {
+  transition: transform .8s var(--motion-ease);
+}
+
+.project-overlay {
+  transition: opacity .45s ease;
+}
+
+.round,
+.cart,
+.steps details,
+.faq-list details,
+.footer-grid a,
+.footer-bottom button,
+.text-link,
+.inquiry-form input,
+.inquiry-form select,
+.inquiry-form textarea {
+  transition:
+    color .25s ease,
+    background .25s ease,
+    border-color .25s ease,
+    box-shadow .3s ease,
+    transform .35s var(--motion-ease);
+}
+
+.steps details[open] > p,
+.faq-list details[open] > p {
+  animation: detail-appear .35s var(--motion-ease) both;
+}
+
+dialog[open] {
+  animation: dialog-appear .38s var(--motion-ease) both;
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-appear .35s ease both;
+}
+
+@media (hover: hover) {
+  .service:hover,
+  .blog-grid article:hover,
+  .plan-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 38px color-mix(in srgb, var(--ink) 10%, transparent);
+  }
+
+  .service:hover img {
+    transform: translateY(-4px) scale(1.05);
+  }
+
+  .steps details:hover,
+  .faq-list details:hover {
+    box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .round:hover {
+    transform: scale(1.06);
+  }
+
+  .footer-grid a:hover {
+    transform: translateX(3px);
+  }
+
+  .footer-bottom button:hover {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes page-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes reveal-appear {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes nav-appear {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes detail-appear {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes dialog-appear {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes backdrop-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-motion] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
