@@ -58,7 +58,7 @@ function Closing({openDialog}){return <section className="closing" aria-label="S
 function Footer(){const [status,setStatus]=useState('');return <footer className="footer"><div className="wrap footer-grid"><div><Brand footer/><p>Digital growth agency</p><span>Web development · Marketing · CRO</span><p>Get in touch</p>{email?<a href={`mailto:${email}`}>{email}</a>:<Link to="/contact">Send a project inquiry ↗</Link>}</div><div><h4>Main</h4>{links.map(([name,to])=><Link key={to} to={to}>{name}</Link>)}</div><div><h4>Explore</h4><Link to="/services/website-development">Web development</Link><Link to="/services/shopify-development">Shopify</Link><Link to="/services/seo">SEO</Link><h4 className="utility">Utility</h4><Link to="/privacy">Privacy notice</Link><Link to="/style-guide">Style guide</Link></div><div><h3>Newsletter for updates</h3><p>Subscribe to get more updates</p><form className="newsletter" onSubmit={e=>{e.preventDefault();setStatus('Newsletter is not connected yet. No email was sent.')}}><label className="sr-only" htmlFor="newsletter-email">Email address</label><input id="newsletter-email" type="email" name="email" required placeholder="Enter your email"/><button aria-label="Subscribe">↗</button></form><p className="form-status" role="status">{status}</p></div></div><div className="footer-watermark" aria-hidden="true">XporateGrowth</div><div className="wrap footer-bottom"><span>© {new Date().getFullYear()} XporateGrowth.</span><button onClick={()=>window.scrollTo({top:0,behavior:'smooth'})}>Back to top ↑</button></div></footer>}
 function ProjectCard({p,index}){return <article className={`project ${index===0?'wide':''} ${p.art?'art '+p.art:''}`} >{p.image&&<img src={asset(p.image)} alt="Abstract project concept" loading="lazy"/>}<Link className="project-overlay" to={'/works/'+p.slug}><span>{p.title}</span><i aria-hidden="true">↗</i></Link></article>}
 function WorkSection({grid=false}){
-  const section=useRef(null),track=useRef(null),drag=useRef(null),suppress=useRef(false);
+  const section=useRef(null),track=useRef(null),progress=useRef(null),previous=useRef(null),next=useRef(null),drag=useRef(null),suppress=useRef(false);
   const scrollDistance=useRef(0);
 
   useLayoutEffect(()=>{
@@ -66,10 +66,25 @@ function WorkSection({grid=false}){
     const sectionEl=section.current,trackEl=track.current;
     const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
     let frame;
+    const updateControls=left=>{
+      const max=scrollDistance.current;
+      if(progress.current){
+        const value=max?Math.round(left/max*100):0;
+        progress.current.value=value;
+        progress.current.style.setProperty('--gallery-progress',`${value}%`);
+      }
+      if(previous.current)previous.current.disabled=left<=1;
+      if(next.current)next.current.disabled=left>=max-1;
+    };
     const sync=()=>{
-      if(reducedMotion.matches)return;
+      if(reducedMotion.matches){
+        updateControls(trackEl.scrollLeft);
+        return;
+      }
       const start=sectionEl.getBoundingClientRect().top+window.scrollY;
-      trackEl.scrollLeft=Math.max(0,Math.min(scrollDistance.current,window.scrollY-start));
+      const left=Math.max(0,Math.min(scrollDistance.current,window.scrollY-start));
+      trackEl.scrollLeft=left;
+      updateControls(left);
     };
     const requestSync=()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(sync)};
     const measure=()=>{
@@ -80,6 +95,7 @@ function WorkSection({grid=false}){
     const observer=new ResizeObserver(measure);
     observer.observe(trackEl);
     window.addEventListener('scroll',requestSync,{passive:true});
+    trackEl.addEventListener('scroll',requestSync,{passive:true});
     window.addEventListener('resize',measure);
     reducedMotion.addEventListener('change',measure);
     measure();
@@ -87,12 +103,13 @@ function WorkSection({grid=false}){
       cancelAnimationFrame(frame);
       observer.disconnect();
       window.removeEventListener('scroll',requestSync);
+      trackEl.removeEventListener('scroll',requestSync);
       window.removeEventListener('resize',measure);
       reducedMotion.removeEventListener('change',measure);
     };
   },[grid]);
 
-  const scrollToCard=left=>{
+  const scrollToCard=(left,behavior='smooth')=>{
     const trackEl=track.current;
     if(!trackEl)return;
     const clamped=Math.max(0,Math.min(scrollDistance.current,left));
@@ -100,7 +117,7 @@ function WorkSection({grid=false}){
       trackEl.scrollTo({left:clamped,behavior:'instant'});
     }else{
       const start=section.current.getBoundingClientRect().top+window.scrollY;
-      window.scrollTo({top:start+clamped,behavior:drag.current?.moved?'instant':'smooth'});
+      window.scrollTo({top:start+clamped,behavior});
     }
   };
   const move=direction=>{
@@ -113,8 +130,9 @@ function WorkSection({grid=false}){
   if(grid)return <section className="section projects all-works wrap" id="works"><div className="work-grid" aria-label="Selected project concepts">{projects.map((p,i)=><ProjectCard key={p.slug} p={p} index={i}/>)}</div></section>;
   return <section ref={section} className="section projects scroll-projects" id="works"><div className="projects-sticky">
     <div className="center"><h2>We have <em>built</em></h2><p>We go beyond traditional marketing. Explore our creative growth concepts.</p></div>
-    <div ref={track} className="project-track" tabIndex={0} aria-label="Selected project concepts" onPointerDown={e=>{if(e.pointerType==='mouse'&&e.button===0){drag.current={x:e.clientX,left:track.current.scrollLeft,moved:false};suppress.current=false;}}} onPointerMove={e=>{if(!drag.current)return;if(e.buttons!==1){drag.current=null;track.current.classList.remove('dragging');return;}const dx=e.clientX-drag.current.x;if(Math.abs(dx)>8||drag.current.moved){drag.current.moved=true;track.current.classList.add('dragging');scrollToCard(drag.current.left-dx);}}} onPointerUp={()=>{if(drag.current?.moved)suppress.current=true;drag.current=null;track.current?.classList.remove('dragging');}} onPointerLeave={()=>{drag.current=null;track.current?.classList.remove('dragging');}} onDragStart={e=>e.preventDefault()} onClickCapture={e=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false;}}} onKeyDown={e=>{if(e.target===track.current&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}}>{projects.map((p,i)=><ProjectCard key={p.slug} p={p} index={i}/>)}</div>
-    <div className="wrap carousel-controls"><Link to="/works">Explore all work ↗</Link><div><button className="round" aria-label="Previous projects" onClick={()=>move(-1)}>←</button><button className="round" aria-label="Next projects" onClick={()=>move(1)}>→</button></div></div>
+    <div ref={track} className="project-track" tabIndex={0} aria-label="Selected project concepts" onPointerDown={e=>{if(e.pointerType==='mouse'&&e.button===0){drag.current={x:e.clientX,left:track.current.scrollLeft,moved:false};suppress.current=false;}}} onPointerMove={e=>{if(!drag.current)return;if(e.buttons!==1){drag.current=null;track.current.classList.remove('dragging');return;}const dx=e.clientX-drag.current.x;if(Math.abs(dx)>8||drag.current.moved){drag.current.moved=true;track.current.classList.add('dragging');scrollToCard(drag.current.left-dx,'instant');}}} onPointerUp={()=>{if(drag.current?.moved)suppress.current=true;drag.current=null;track.current?.classList.remove('dragging');}} onPointerLeave={()=>{drag.current=null;track.current?.classList.remove('dragging');}} onDragStart={e=>e.preventDefault()} onClickCapture={e=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false;}}} onKeyDown={e=>{if(e.target===track.current&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}}}>{projects.map((p,i)=><ProjectCard key={p.slug} p={p} index={i}/>)}</div>
+    <div className="wrap gallery-scrubber"><span>Scroll to explore</span><input ref={progress} type="range" min="0" max="100" defaultValue="0" aria-label="Project gallery position" onChange={e=>{e.target.style.setProperty('--gallery-progress',`${e.target.value}%`);scrollToCard(scrollDistance.current*Number(e.target.value)/100,'instant')}}/></div>
+    <div className="wrap carousel-controls"><Link to="/works">Explore all work ↗</Link><div><button ref={previous} className="round" aria-label="Previous projects" onClick={()=>move(-1)}>←</button><button ref={next} className="round" aria-label="Next projects" onClick={()=>move(1)}>→</button></div></div>
   </div></section>;
 }
 function ArticleArt({a}){return <div className={'blog-art '+a.art}><span>↗</span><strong>{a.symbol}</strong></div>}

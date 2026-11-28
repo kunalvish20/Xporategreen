@@ -2,6 +2,13 @@
   --motion-ease: cubic-bezier(.22, 1, .36, 1);
 }
 
+html, body { overflow-x: clip; }
+html { scrollbar-color: #7779e8 #f0f0fa; scrollbar-width: thin; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #f0f0fa; }
+::-webkit-scrollbar-thumb { background: #7779e8; border: 2px solid #f0f0fa; border-radius: 20px; }
+::-webkit-scrollbar-thumb:hover { background: var(--blue); }
+
 #main {
   animation: page-appear .45s ease both;
 }
@@ -39,6 +46,16 @@
   box-shadow: 0 10px 26px color-mix(in srgb, var(--ink) 16%, transparent);
 }
 
+.btn:active,
+.nav .nav-cta:active,
+.nav .mobile-nav-cta:active,
+.round:active,
+.cart:active,
+.newsletter button:active {
+  transform: translateY(1px) scale(.97);
+  box-shadow: none;
+}
+
 .btn:focus-visible i,
 .btn:hover i {
   transform: rotate(45deg);
@@ -63,8 +80,17 @@
 
 .round,
 .cart,
+.nav .menu-toggle,
 .steps details,
 .faq-list details,
+.blog-art,
+.blog-art strong,
+.blog-art span,
+.service-detail-link,
+.carousel-controls a,
+.newsletter,
+.newsletter button,
+.basket-row button,
 .footer-grid a,
 .footer-bottom button,
 .text-link,
@@ -78,6 +104,103 @@
     box-shadow .3s ease,
     transform .35s var(--motion-ease);
 }
+
+.nav .brand img,
+.footer .brand img {
+  transition: transform .45s var(--motion-ease);
+}
+
+.nav .brand:hover img,
+.footer .brand:hover img {
+  transform: rotate(-16deg) scale(1.08);
+}
+
+.nav .navlinks a {
+  transition: color .25s ease, background .25s ease, transform .35s var(--motion-ease);
+}
+
+.nav .navlinks a:active { transform: scale(.96); }
+.nav .menu-toggle:active { transform: scale(.94); }
+
+.cart svg { transition: transform .35s var(--motion-ease); }
+.cart:hover svg { transform: translateY(-2px) rotate(-8deg); }
+
+.text-link,
+.service-detail-link,
+.carousel-controls a,
+.blog-grid h3 a,
+.article-body > a {
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 5px;
+  transition: color .25s ease, text-decoration-color .25s ease, transform .3s var(--motion-ease);
+}
+
+.text-link:hover,
+.text-link:focus-visible,
+.service-detail-link:hover,
+.service-detail-link:focus-visible,
+.carousel-controls a:hover,
+.carousel-controls a:focus-visible,
+.blog-grid h3 a:hover,
+.blog-grid h3 a:focus-visible,
+.article-body > a:hover,
+.article-body > a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.service-detail-link,
+.carousel-controls a { display: inline-block; }
+.service-detail-link:hover,
+.carousel-controls a:hover { transform: translateX(3px); }
+
+.text-link:active,
+.service-detail-link:active,
+.carousel-controls a:active,
+.footer-bottom button:active { transform: translateY(1px); }
+
+.steps summary:active,
+.faq-list summary:active { opacity: .75; }
+
+.project-overlay i { transition: transform .45s var(--motion-ease); }
+.project:hover .project-overlay i,
+.project:focus-within .project-overlay i { transform: rotate(45deg); }
+
+.blog-grid article:hover .blog-art,
+.blog-grid article:focus-within .blog-art { box-shadow: 0 16px 34px #20234222; }
+.blog-grid article:hover .blog-art strong,
+.blog-grid article:focus-within .blog-art strong { transform: translateY(-7px) rotate(-3deg); }
+.blog-grid article:hover .blog-art span,
+.blog-grid article:focus-within .blog-art span { transform: rotate(45deg) scale(1.08); }
+
+.steps summary .orb { transition: transform .4s var(--motion-ease); }
+.steps details[open] summary .orb { transform: rotate(45deg); }
+.faq-list summary::after { transition: transform .35s var(--motion-ease), color .25s ease; }
+.faq-list details[open] summary::after { transform: rotate(180deg); color: var(--blue); }
+
+.inquiry-form input:hover,
+.inquiry-form select:hover,
+.inquiry-form textarea:hover,
+.newsletter:hover { border-color: #9da1fc; }
+.inquiry-form input:focus,
+.inquiry-form select:focus,
+.inquiry-form textarea:focus,
+.newsletter:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px #4648ff1c;
+}
+.newsletter { border: 1px solid transparent; }
+.newsletter button:hover { transform: rotate(45deg) scale(1.05); }
+
+.form-status:not(:empty) { animation: detail-appear .35s var(--motion-ease) both; }
+.basket-row { animation: detail-appear .35s var(--motion-ease) both; }
+.basket-row button:hover { transform: translateX(2px); text-decoration: underline; }
+
+.round:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+select:focus-visible,
+textarea:focus-visible,
+.gallery-scrubber input:focus-visible { outline: 3px solid #9698ff; outline-offset: 4px; }
 
 .steps details[open] > p,
 .faq-list details[open] > p {
@@ -95,7 +218,9 @@ dialog[open]::backdrop {
 @media (hover: hover) {
   .service:hover,
   .blog-grid article:hover,
-  .plan-card:hover {
+  .plan-card:hover,
+  .testimonial-grid article:hover,
+  .compare-card:hover {
     transform: translateY(-5px);
     box-shadow: 0 16px 38px color-mix(in srgb, var(--ink) 10%, transparent);
   }
@@ -153,6 +278,12 @@ dialog[open]::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
   [data-motion] {
     opacity: 1 !important;
     transform: none !important;
