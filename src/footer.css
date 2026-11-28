@@ -1,0 +1,24 @@
+.footer-watermark {
+  bottom: clamp(58px, 5vw, 90px);
+  font-size: clamp(86px, 12vw, 220px);
+  letter-spacing: -.07em;
+  background: none;
+  color: color-mix(in srgb, var(--blue) 38%, white);
+}
+
+.footer-bottom {
+  padding-bottom: 38px;
+  font-size: 14px;
+}
+
+@media (max-width: 650px) {
+  .footer-watermark {
+    bottom: 58px;
+    font-size: 12vw;
+  }
+
+  .footer-bottom {
+    padding-bottom: 30px;
+    font-size: 12px;
+  }
+}

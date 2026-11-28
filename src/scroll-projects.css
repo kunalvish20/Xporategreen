@@ -1,0 +1,66 @@
+.scroll-projects {
+  height: calc(100svh + var(--scroll-distance, 0px));
+}
+
+.projects-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(90px, 10vh, 120px) 0 24px;
+  overflow: hidden;
+}
+
+.scroll-projects .center {
+  flex: none;
+  margin-bottom: clamp(24px, 3.5vh, 45px);
+}
+
+.scroll-projects .project-track {
+  width: 100%;
+  flex: none;
+  overflow: hidden;
+  scroll-snap-type: none;
+}
+
+.scroll-projects .project {
+  height: clamp(270px, min(32vw, calc(100svh - 380px)), 620px);
+}
+
+.scroll-projects .carousel-controls {
+  flex: none;
+}
+
+@media (max-width: 760px) {
+  .projects-sticky {
+    padding: 82px 0 16px;
+  }
+
+  .scroll-projects .center {
+    margin-bottom: 25px;
+  }
+
+  .scroll-projects .project {
+    height: clamp(200px, calc(100svh - 320px), 360px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-projects {
+    height: auto;
+  }
+
+  .projects-sticky {
+    position: static;
+    height: auto;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .scroll-projects .project-track {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+}
